@@ -1,0 +1,6 @@
+{
+  "params": {
+    "photos_resize_landscape": 1024,
+    "photos_resize_portrait": 768
+  }
+}

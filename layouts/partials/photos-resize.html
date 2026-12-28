@@ -1,0 +1,39 @@
+{{- /*
+  Usage: {{ partial "photos-resize.html" .Content }}
+
+  Swaps uploaded photos in rendered post HTML for a smaller copy from
+  Micro.blog's resize endpoint, and links each one to the original.
+  Works on the finished HTML, so it catches Sunlit's raw <img> tags as well
+  as Markdown images. Only touches files under /uploads/. Book covers,
+  collections, linked images and already-resized images are left alone.
+*/ -}}
+{{- $html := . -}}
+
+{{- /* Read the first 3 or 4 digit number from each setting, so a typo can't break the build */ -}}
+{{- $landscape := 1024 -}}
+{{- $portrait := 768 -}}
+{{- range findRE `[1-9][0-9]{2,3}` (replaceRE `[, ]` "" (printf "%v" site.Params.photos_resize_landscape)) 1 -}}{{- $landscape = int . -}}{{- end -}}
+{{- range findRE `[1-9][0-9]{2,3}` (replaceRE `[, ]` "" (printf "%v" site.Params.photos_resize_portrait)) 1 -}}{{- $portrait = int . -}}{{- end -}}
+
+{{- /* 1. Hide images that must not change: collections, and anything inside a link */ -}}
+{{- $html = replaceRE `<img(\s(?:[^>"']|"[^"]*"|'[^']*')*data-microblog-lightbox)` `<imgkeep$1` $html -}}
+{{- range uniq (findRE `(?is)<a\s.*?</a>` $html) -}}
+  {{- $html = replace $html . (replaceRE `<img\b` `<imgkeep` .) -}}
+{{- end -}}
+
+{{- /* 2. Resize the rest. Orientation comes from the width and height that
+       Sunlit and Micro.blog put on the tag. No size, or square: landscape. */ -}}
+{{- $photo := `<img\b((?:[^>"']|"[^"]*"|'[^']*')*?)\ssrc="(https?://(?:[^"/]+/uploads|cdn\.uploads\.micro\.blog)/[^"]+\.(?i:jpe?g|png|webp))"((?:[^>"']|"[^"]*"|'[^']*')*)>` -}}
+{{- range uniq (findRE $photo $html) -}}
+  {{- $w := 0 -}}
+  {{- $h := 0 -}}
+  {{- range findRE `\swidth="[1-9][0-9]{0,4}"` . 1 -}}{{- $w = int (replaceRE `[^0-9]` "" .) -}}{{- end -}}
+  {{- range findRE `\sheight="[1-9][0-9]{0,4}"` . 1 -}}{{- $h = int (replaceRE `[^0-9]` "" .) -}}{{- end -}}
+  {{- $size := $landscape -}}
+  {{- if and (gt $w 0) (gt $h $w) -}}{{- $size = $portrait -}}{{- end -}}
+  {{- $new := printf `<a href="${2}" class="photo-original" title="Open original photo" style="display:block"><img loading="lazy"${1} src="https://cdn.micro.blog/photos/%dx/${2}"${3}></a>` $size -}}
+  {{- $html = replace $html . (replaceRE $photo $new .) -}}
+{{- end -}}
+
+{{- /* 3. Put the hidden ones back */ -}}
+{{- replaceRE `<imgkeep` `<img` $html | safeHTML -}}

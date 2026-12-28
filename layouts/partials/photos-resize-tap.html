@@ -1,0 +1,29 @@
+<script>
+	// Tapping a resized photo opens the original in the Photo collections pop-up.
+	// Without that plug-in, the photo is a plain link to the original.
+	document.addEventListener('click', (e) => {
+		const link = e.target.closest('a.photo-original');
+		const box = document.getElementById('microblog_lightbox');
+		const picture = document.getElementById('microblog_lightbox_img');
+		if (!link || !box || !picture || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+			return;
+		}
+		e.preventDefault();
+
+		// show the small copy straight away, then swap in the original once it arrives
+		picture.src = link.querySelector('img').src;
+		const small = picture.src;
+		const original = new Image();
+		original.onload = () => {
+			if (picture.src === small) {
+				picture.src = original.src;
+			}
+		};
+		original.src = link.href;
+
+		box.querySelectorAll('.microblog_lightbox_nav').forEach((button) => {
+			button.style.display = 'none';
+		});
+		box.style.display = 'flex';
+	});
+</script>

@@ -1,0 +1,22 @@
+{
+  "version": "3.0",
+  "title": "Auto Resize Photos",
+  "description": "Serves smaller copies of uploaded photos in posts via Micro.blog's resize endpoint. Tapping a photo opens the original.",
+  "includes": [
+    "photos-resize-tap.html"
+  ],
+  "fields": [
+    {
+      "field": "params.photos_resize_landscape",
+      "label": "Width of landscape photos in pixels",
+      "type": "integer",
+      "placeholder": "1024"
+    },
+    {
+      "field": "params.photos_resize_portrait",
+      "label": "Width of portrait photos in pixels",
+      "type": "integer",
+      "placeholder": "768"
+    }
+  ]
+}
