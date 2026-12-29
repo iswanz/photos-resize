@@ -45,15 +45,20 @@
 		overflow-x: clip;
 	}
 
-	/* Pop-up arrows that show up on bright photos, and stay put when tapped */
+	/* Pop-up arrows that show up on bright photos, and stay put when tapped. They
+	   are drawn, not typed, so they look the same whatever fonts a device has. */
 	.photos-gallery-open .microblog_lightbox_nav,
 	.photos-gallery-open .microblog_lightbox_nav:hover {
 		width: 44px;
 		height: 44px;
 		padding: 0;
-		background-color: rgba(0, 0, 0, 0.55);
-		color: #fff;
+		font-size: 0;
+		background: rgba(0, 0, 0, 0.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H4m7-7-7 7 7 7'/%3E%3C/svg%3E") center / 18px no-repeat;
 		transform: translateY(-50%);
+	}
+	.photos-gallery-open #microblog_lightbox_next_btn,
+	.photos-gallery-open #microblog_lightbox_next_btn:hover {
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m-7-7 7 7-7 7'/%3E%3C/svg%3E");
 	}
 </style>
 <script>
@@ -130,4 +135,16 @@
 			box.style.display = 'flex';
 		});
 	})();
+
+	// Start loading photos two screens before they scroll into view. Firefox leaves
+	// it later than other browsers, which shows as gaps in galleries.
+	document.addEventListener('DOMContentLoaded', () => {
+		const ahead = new IntersectionObserver((entries) => {
+			entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
+				entry.target.loading = 'eager';
+				ahead.unobserve(entry.target);
+			});
+		}, { rootMargin: '200% 0px' });
+		document.querySelectorAll('a.photo-original img').forEach((photo) => ahead.observe(photo));
+	});
 </script>

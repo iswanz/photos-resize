@@ -1,4 +1,4 @@
-# Auto Resize Photos (photos-resize 3.1)
+# Auto Resize Photos (photos-resize 3.2)
 
 Micro.blog plug-in for wiwi.kiwi. Serves a smaller copy of each uploaded photo in posts through Micro.blog's resize endpoint. Four or more photos in a row become a gallery. Tapping a photo opens the original in a pop-up. It works on old and new posts, without editing them.
 
@@ -48,7 +48,7 @@ The three templates are copies of Mythos 1.4.14 with `{{ .Content }}` replaced b
 
 They are named `.html.html` on purpose, so they win whichever order Micro.blog loads the theme and plug-ins in. That means they also win over your own edits to `index.html`, `post/single.html` and (on category pages) `_default/list.html` in a custom theme. If you edit any of those, make the same edit here.
 
-`photos-resize-tap.html` holds the gallery's styles as well as the pop-up script. It also trims the sideways overflow of the theme's header (`.site-header`), because the closed menu made pages wider than the screen on Android and pop-ups opened too big. The menu itself is unchanged.
+`photos-resize-tap.html` holds the gallery's styles as well as the pop-up script. It also starts loading photos two screens before they scroll into view, because Firefox waits until they are 600px away and galleries showed gaps. It also trims the sideways overflow of the theme's header (`.site-header`), because the closed menu made pages wider than the screen on Android and pop-ups opened too big. The menu itself is unchanged.
 
 The pop-up belongs to the Photo collections plug-in. If that is removed, tapping a photo goes straight to the original file instead.
 
