@@ -2,20 +2,90 @@
 
 Micro.blog plug-in for wiwi.kiwi. Serves a smaller copy of each uploaded photo in posts through Micro.blog's resize endpoint. Four or more photos in a row become a gallery. Tapping a photo opens the original in a pop-up. It works on old and new posts, without editing them.
 
+## What you need
+
+- A Micro.blog blog using the [Mythos theme](https://github.com/MattSLangford/Mythos-Theme), version 1.4.14. The plug-in contains copies of three Mythos templates, so other themes would end up looking wrong.
+- The [Photo collections](https://github.com/microdotblog/plugin-collections) plug-in, from Micro.blog's plug-in directory. It provides the pop-up. Without it, tapping a photo goes straight to the original file.
+
 ## Install
 
-1. If an earlier "Auto Resize Photos" is installed, remove it first.
-2. Put the contents of this folder in a GitHub repo, with `plugin.json` at the top level of the repo.
-3. While signed in to Micro.blog, open https://micro.blog/account/themes/new?plugin=1 - the new plug-in form. Give it a title, paste the repo's URL into Clone URL, choose the site and add it.
-4. Wait for the rebuild, then open a photo post and tap a photo.
+Do this on Micro.blog's website.
+
+1. If an earlier version was added by hand, or from a different repo, remove it first.
+2. Sign in to Micro.blog, then open https://micro.blog/account/themes/new?plugin=1 - the new plug-in form. To get there from the menu, choose Design, then Edit Themes, then New Plug-in.
+3. Fill in the form:
+   - **Title:** Auto Resize Photos
+   - **Clone URL:** https://github.com/iswanz/photos-resize
+   - **Site:** choose your blog, if you have more than one.
+4. Press **Add plug-in**, then give the blog a few minutes to rebuild.
+5. Reload your blog without the browser's saved copy: Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
+
+To use your own copy, put these files in a public GitHub repo, with `plugin.json` at the top level, and use that repo's address as the Clone URL.
+
+### Check it is working
+
+- Open a post with four or more photos in a row. The first should be large, with the rest as square tiles underneath.
+- Point at a photo. The pointer should change to a hand, and "Open original photo" should appear after a moment.
+- Tap a tile. The pop-up should open, and its arrows should go through that post's photos only.
+- Open a post with an older photo collection. It should work as it did before.
 
 ## Update
 
-Push the change to the GitHub repo, then use "Pull from GitHub" on the plug-in's page in Micro.blog. It replaces the plug-in's files with the repo's version and rebuilds the site.
+Micro.blog doesn't pick up changes from GitHub by itself, so there are two halves: push the new files, then pull them into Micro.blog.
+
+### 1. Push the new version to GitHub
+
+If the new version came as a zip, unzip it. The `-o` overwrites the last version without asking, which matters in editors such as Emacs that can't answer the prompt:
+
+```bash
+cd ~/Downloads
+unzip -o photos-resize.zip
+```
+
+Copy the files into your local copy of the repo, and see what changed. Change the paths to match your computer:
+
+```bash
+cd ~/path/to/photos-resize
+cp -R ~/Downloads/photos-resize/. .
+git status --short
+```
+
+If the list looks right, commit and push:
+
+```bash
+git add -A
+git commit -m "Auto Resize Photos: describe the change"
+git push origin master
+```
+
+### 2. Pull it into Micro.blog
+
+1. On Micro.blog's website, choose **Design**.
+2. Press **Edit Themes**, below the menu for choosing a theme.
+3. Click this plug-in's title in the list.
+4. Press **Pull from GitHub**, then OK. The message says it replaces local templates and removes files that aren't in the repo. That only means this plug-in's own files. Your posts, photos, custom CSS and footer aren't touched.
+5. Give the blog a few minutes to rebuild, then reload it with Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
+
+### Undo an update
+
+```bash
+git revert --no-edit HEAD
+git push origin master
+```
+
+Then pull from GitHub in Micro.blog again, as above.
 
 ## Uninstall
 
 Remove the plug-in in Micro.blog, then check that the site rebuilds. Posts are never changed, so the site goes back to how it was.
+
+## If something looks wrong
+
+- **The home page still shows the old layout, or photos have no hand pointer:** the browser is showing a saved copy. Reload with Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
+- **There's no Pull from GitHub button:** you may be in the wrong place. A page listing only Custom CSS and Custom Footer is your own theme. Go back to Design, then Edit Themes, and click this plug-in's title.
+- **Photos in a new post are slow the first time:** Micro.blog makes each small copy when someone first asks for it, which can take a second or two per photo. After that they load quickly.
+- **Tapping a photo opens the file instead of the pop-up:** check that the Photo collections plug-in is still installed.
+- **A group of photos hasn't become a gallery:** it needs at least four photos with nothing between them. See Galleries below.
 
 ## Settings
 
