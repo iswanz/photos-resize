@@ -1,7 +1,7 @@
 {
-  "version": "3.0",
+  "version": "3.1",
   "title": "Auto Resize Photos",
-  "description": "Serves smaller copies of uploaded photos in posts via Micro.blog's resize endpoint. Tapping a photo opens the original.",
+  "description": "Serves smaller copies of uploaded photos in posts via Micro.blog's resize endpoint, and lays out four or more photos as a gallery. Tapping a photo opens the original.",
   "includes": [
     "photos-resize-tap.html"
   ],

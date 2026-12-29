@@ -2,11 +2,32 @@
   Usage: {{ partial "photos-resize.html" .Content }}
 
   Swaps uploaded photos in rendered post HTML for a smaller copy from
-  Micro.blog's resize endpoint, and links each one to the original.
+  Micro.blog's resize endpoint, and links each one to the original. Four or
+  more photos in a row become a gallery: the first at full width, the rest as
+  square tiles underneath.
+
   Works on the finished HTML, so it catches Sunlit's raw <img> tags as well
   as Markdown images. Only touches files under /uploads/. Book covers,
   collections, linked images and already-resized images are left alone.
 */ -}}
+{{- define "partials/photos-resize-one.html" -}}
+{{- /*
+  One photo: a small copy from Micro.blog's resize endpoint, linked to the original.
+  Call with (dict "tag" "<img ...>" "photo" $pattern "landscape" 1024 "portrait" 768)
+
+  Orientation comes from the width and height that Sunlit and Micro.blog put
+  on the tag. No size, or square: landscape.
+*/ -}}
+{{- $w := 0 -}}
+{{- $h := 0 -}}
+{{- range findRE `\swidth="[1-9][0-9]{0,4}"` .tag 1 -}}{{- $w = int (replaceRE `[^0-9]` "" .) -}}{{- end -}}
+{{- range findRE `\sheight="[1-9][0-9]{0,4}"` .tag 1 -}}{{- $h = int (replaceRE `[^0-9]` "" .) -}}{{- end -}}
+{{- $size := .landscape -}}
+{{- if and (gt $w 0) (gt $h $w) -}}{{- $size = .portrait -}}{{- end -}}
+{{- $new := printf `<a href="${2}" class="photo-original" title="Open original photo" style="display:block"><img loading="lazy"${1} src="https://cdn.micro.blog/photos/%dx/${2}"${3}></a>` $size -}}
+{{- return (replaceRE .photo $new .tag) -}}
+{{- end -}}
+
 {{- $html := . -}}
 
 {{- /* Read the first 3 or 4 digit number from each setting, so a typo can't break the build */ -}}
@@ -21,19 +42,27 @@
   {{- $html = replace $html . (replaceRE `<img\b` `<imgkeep` .) -}}
 {{- end -}}
 
-{{- /* 2. Resize the rest. Orientation comes from the width and height that
-       Sunlit and Micro.blog put on the tag. No size, or square: landscape. */ -}}
 {{- $photo := `<img\b((?:[^>"']|"[^"]*"|'[^']*')*?)\ssrc="(https?://(?:[^"/]+/uploads|cdn\.uploads\.micro\.blog)/[^"]+\.(?i:jpe?g|png|webp))"((?:[^>"']|"[^"]*"|'[^']*')*)>` -}}
-{{- range uniq (findRE $photo $html) -}}
-  {{- $w := 0 -}}
-  {{- $h := 0 -}}
-  {{- range findRE `\swidth="[1-9][0-9]{0,4}"` . 1 -}}{{- $w = int (replaceRE `[^0-9]` "" .) -}}{{- end -}}
-  {{- range findRE `\sheight="[1-9][0-9]{0,4}"` . 1 -}}{{- $h = int (replaceRE `[^0-9]` "" .) -}}{{- end -}}
-  {{- $size := $landscape -}}
-  {{- if and (gt $w 0) (gt $h $w) -}}{{- $size = $portrait -}}{{- end -}}
-  {{- $new := printf `<a href="${2}" class="photo-original" title="Open original photo" style="display:block"><img loading="lazy"${1} src="https://cdn.micro.blog/photos/%dx/${2}"${3}></a>` $size -}}
-  {{- $html = replace $html . (replaceRE $photo $new .) -}}
+
+{{- /* 2. Galleries: four or more photos with only spaces, line breaks or empty
+       paragraph breaks between them. A photo with its own style stays put.
+       It's a span because Sunlit puts photos inside a paragraph. */ -}}
+{{- $row := printf `%s(?:(?:\s|<br\s*/?>|</p>\s*<p>)*%s)+` $photo $photo -}}
+{{- range $run := uniq (findRE $row $html) -}}
+  {{- $photos := findRE $photo $run -}}
+  {{- if and (ge (len $photos) 4) (not (findRE `\sstyle=` $run 1)) -}}
+    {{- $gallery := partial "photos-resize-one.html" (dict "tag" (index $photos 0) "photo" $photo "landscape" $landscape "portrait" $portrait) -}}
+    {{- range after 1 $photos -}}
+      {{- $gallery = print $gallery (partial "photos-resize-one.html" (dict "tag" . "photo" $photo "landscape" 600 "portrait" 450)) -}}
+    {{- end -}}
+    {{- $html = replace $html $run (print `<span class="photos-gallery">` $gallery `</span>`) -}}
+  {{- end -}}
 {{- end -}}
 
-{{- /* 3. Put the hidden ones back */ -}}
+{{- /* 3. Every other photo */ -}}
+{{- range uniq (findRE $photo $html) -}}
+  {{- $html = replace $html . (partial "photos-resize-one.html" (dict "tag" . "photo" $photo "landscape" $landscape "portrait" $portrait)) -}}
+{{- end -}}
+
+{{- /* 4. Put the hidden ones back */ -}}
 {{- replaceRE `<imgkeep` `<img` $html | safeHTML -}}

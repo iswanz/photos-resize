@@ -1,29 +1,133 @@
-<script>
-	// Tapping a resized photo opens the original in the Photo collections pop-up.
-	// Without that plug-in, the photo is a plain link to the original.
-	document.addEventListener('click', (e) => {
-		const link = e.target.closest('a.photo-original');
-		const box = document.getElementById('microblog_lightbox');
-		const picture = document.getElementById('microblog_lightbox_img');
-		if (!link || !box || !picture || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
-			return;
+<style>
+	/* Show the hand pointer on every photo that opens */
+	a.photo-original,
+	a.photo-original img {
+		cursor: pointer !important;
+	}
+
+	/* Galleries: first photo at full width, the rest as square tiles */
+	.photos-gallery {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 8px;
+		margin: 1rem 0;
+	}
+	.photos-gallery a:first-child {
+		grid-column: 1 / -1;
+	}
+	.photos-gallery img {
+		margin: 0;
+	}
+	.photos-gallery a:not(:first-child) img {
+		aspect-ratio: 1;
+		object-fit: cover;
+	}
+	/* Lift slightly when pointed at, like the theme's photo collections. Not on
+	   touch screens, where the lift would stick after a tap. */
+	@media (hover: hover) {
+		.photos-gallery img {
+			transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 		}
-		e.preventDefault();
+		.photos-gallery img:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		}
+	}
+	@media (min-width: 769px) {
+		.photos-gallery {
+			gap: 12px;
+		}
+	}
 
-		// show the small copy straight away, then swap in the original once it arrives
-		picture.src = link.querySelector('img').src;
-		const small = picture.src;
-		const original = new Image();
-		original.onload = () => {
-			if (picture.src === small) {
-				picture.src = original.src;
+	/* Mythos parks its closed menu off the right of the screen. On Android that
+	   makes the page wider than the phone, and pop-ups open too big to use. */
+	.site-header {
+		overflow-x: clip;
+	}
+
+	/* Pop-up arrows that show up on bright photos, and stay put when tapped */
+	.photos-gallery-open .microblog_lightbox_nav,
+	.photos-gallery-open .microblog_lightbox_nav:hover {
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		background-color: rgba(0, 0, 0, 0.55);
+		color: #fff;
+		transform: translateY(-50%);
+	}
+</style>
+<script>
+	// Tapping a photo opens the original in the Photo collections pop-up. In a
+	// gallery, the arrows go through that gallery only. Without Photo collections,
+	// each photo is a plain link to the original.
+	(() => {
+		let photos = []; // the links being shown, empty when the pop-up isn't ours
+		let current = 0;
+		let original = new Image();
+		const find = (id) => document.getElementById('microblog_lightbox' + id);
+
+		function show(index) {
+			current = (index + photos.length) % photos.length;
+			const link = photos[current];
+			const picture = find('_img');
+
+			// show the small copy straight away, then swap in the original once it arrives
+			picture.src = link.querySelector('img').src;
+			const small = picture.src;
+			original.onload = null;
+			original.src = ''; // stop loading the last one, so quick tapping stays quick
+			const loading = original = new Image();
+			loading.onload = () => {
+				if (picture.src === small) {
+					picture.src = loading.src;
+				}
+			};
+			loading.src = link.href;
+		}
+
+		// These run before Photo collections' own handlers, so the two never mix
+		document.addEventListener('click', (e) => {
+			const box = find('');
+			if (!box) {
+				return;
 			}
-		};
-		original.src = link.href;
+			const step = e.target.closest('#microblog_lightbox_prev_btn') ? -1 : e.target.closest('#microblog_lightbox_next_btn') ? 1 : 0;
+			if (step && photos.length) {
+				e.stopPropagation();
+				show(current + step);
+			}
+			else if (!box.contains(e.target)) {
+				photos = [];
+				box.classList.remove('photos-gallery-open');
+			}
+		}, true);
 
-		box.querySelectorAll('.microblog_lightbox_nav').forEach((button) => {
-			button.style.display = 'none';
+		document.addEventListener('keydown', (e) => {
+			const box = find('');
+			if (!box || !photos.length || box.style.display !== 'flex' || !/^Arrow(Left|Right)$/.test(e.key)) {
+				return;
+			}
+			e.stopPropagation();
+			if (photos.length > 1) {
+				show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+			}
+		}, true);
+
+		document.addEventListener('click', (e) => {
+			const link = e.target.closest('a.photo-original');
+			const box = find('');
+			if (!link || !box || !find('_img') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+				return;
+			}
+			e.preventDefault();
+			const gallery = link.closest('.photos-gallery');
+			photos = gallery ? Array.from(gallery.querySelectorAll('a.photo-original')) : [link];
+			show(photos.indexOf(link));
+			box.querySelectorAll('.microblog_lightbox_nav').forEach((button) => {
+				button.style.display = photos.length > 1 ? 'block' : 'none';
+			});
+			box.classList.add('photos-gallery-open');
+			box.style.display = 'flex';
 		});
-		box.style.display = 'flex';
-	});
+	})();
 </script>
