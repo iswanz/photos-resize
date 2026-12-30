@@ -62,8 +62,8 @@
 	}
 </style>
 <script>
-	// Tapping a photo opens the original in the Photo collections pop-up. In a
-	// gallery, the arrows go through that gallery only. Without Photo collections,
+	// Tapping a photo opens the original in the Photo collections pop-up. The
+	// arrows go through all the photos in that post. Without Photo collections,
 	// each photo is a plain link to the original.
 	(() => {
 		let photos = []; // the links being shown, empty when the pop-up isn't ours
@@ -125,8 +125,8 @@
 				return;
 			}
 			e.preventDefault();
-			const gallery = link.closest('.photos-gallery');
-			photos = gallery ? Array.from(gallery.querySelectorAll('a.photo-original')) : [link];
+			const post = link.closest('.e-content, article') || link.parentElement;
+			photos = Array.from(post.querySelectorAll('a.photo-original'));
 			show(photos.indexOf(link));
 			box.querySelectorAll('.microblog_lightbox_nav').forEach((button) => {
 				button.style.display = photos.length > 1 ? 'block' : 'none';

@@ -1,4 +1,4 @@
-# Auto Resize Photos (photos-resize 3.2)
+# Auto Resize Photos (photos-resize 3.3)
 
 Micro.blog plug-in for wiwi.kiwi. Serves a smaller copy of each uploaded photo in posts through Micro.blog's resize endpoint. Four or more photos in a row become a gallery. Tapping a photo opens the original in a pop-up. It works on old and new posts, without editing them.
 
@@ -26,7 +26,7 @@ To use your own copy, put these files in a public GitHub repo, with `plugin.json
 
 - Open a post with four or more photos in a row. The first should be large, with the rest as square tiles underneath.
 - Point at a photo. The pointer should change to a hand, and "Open original photo" should appear after a moment.
-- Tap a tile. The pop-up should open, and its arrows should go through that post's photos only.
+- Tap a photo in a post with two or more. The pop-up should open, and its arrows should go through that post's photos only.
 - Open a post with an older photo collection. It should work as it did before.
 
 ## Update
@@ -99,7 +99,7 @@ These widths apply to single photos and the first photo of a gallery. Gallery ti
 
 - Four or more photos with nothing between them become a gallery. The first photo shows whole at full width, and the rest are square tiles underneath, three across. To choose the big photo, put it first in Sunlit.
 - Text between photos splits them up. Each group of four or more is its own gallery, and smaller groups stay as single photos.
-- The arrows in the pop-up go through that gallery only, including the big photo.
+- The arrows in the pop-up go through every photo in the post, whether or not it is in a gallery. A post with one photo has no arrows.
 - Anything else between photos also splits a group: a linked image, gif, video, photo collection, an image already using the resize endpoint, or extra HTML. If any photo in a group has its own `style`, the whole group is left as single photos.
 
 ## How it tells portrait from landscape
