@@ -60,6 +60,39 @@
 	.photos-gallery-open #microblog_lightbox_next_btn:hover {
 		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m-7-7 7 7-7 7'/%3E%3C/svg%3E");
 	}
+
+	/* A line under the photo that goes to its post, for photos that say which one */
+	#microblog_lightbox_post {
+		display: none;
+	}
+	.photos-gallery-open #microblog_lightbox_post:not([hidden]) {
+		display: block;
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		margin: 0;
+		padding: 16px 24px;
+		font-size: 16px;
+		line-height: 24px;
+		text-align: center;
+		color: #c8ccd2;
+	}
+	#microblog_lightbox_post a {
+		color: #fff;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.photos-gallery-open:has(#microblog_lightbox_post:not([hidden])) #microblog_lightbox_img {
+		max-height: calc(100% - 128px);
+	}
+	@media (max-height: 500px) {
+		#microblog_lightbox_post {
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+	}
 </style>
 <script>
 	// Tapping a photo opens the original in the Photo collections pop-up. The
@@ -88,6 +121,20 @@
 				}
 			};
 			loading.src = link.href;
+
+			// a photo with a data-post gets a link to it, using the photo's description
+			const { post, date = '' } = link.dataset;
+			let line = find('_post');
+			if (!line) {
+				line = document.createElement('p');
+				line.id = 'microblog_lightbox_post';
+				line.append(document.createElement('a'), ' ', document.createElement('span'));
+				find('').append(line);
+			}
+			line.hidden = !post;
+			line.firstChild.href = post || '';
+			line.firstChild.textContent = link.querySelector('img').alt || 'See the post';
+			line.lastChild.textContent = date;
 		}
 
 		// These run before Photo collections' own handlers, so the two never mix
